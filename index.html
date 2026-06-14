@@ -1,0 +1,49 @@
+﻿<!doctype html>
+<html lang='es'>
+<head>
+  <meta charset='utf-8'>
+  <meta name='viewport' content='width=device-width, initial-scale=1'>
+  <title>Catálogo</title>
+  <style>
+    body { margin: 0; font-family: system-ui, sans-serif; background: #f3f4f6; color: #111827; display: flex; align-items: center; justify-content: center; min-height: 100vh; }
+    .container { width: min(96vw, 760px); background: #ffffff; border-radius: 18px; box-shadow: 0 20px 45px rgba(15,23,42,.12); padding: 28px; }
+    h1 { margin: 0 0 18px; font-size: 2rem; color: #1f2937; }
+    .item { padding: 16px; border-bottom: 1px solid #e5e7eb; }
+    .item:last-child { border-bottom: none; }
+    .item-name { font-weight: 700; margin: 0; }
+    .item-price { margin: 6px 0 0; color: #4b5563; }
+    .status { color: #6b7280; margin-bottom: 16px; }
+  </style>
+</head>
+<body>
+  <div class='container'>
+    <h1>Catálogo</h1>
+    <div id='status' class='status'>Cargando catálogo...</div>
+    <div id='list'></div>
+  </div>
+  <script>
+    async function loadCatalog() {
+      const status = document.getElementById('status');
+      const list = document.getElementById('list');
+      const apiUrl = 'http://localhost:3000/api/catalogo';
+      try {
+        const response = await fetch(apiUrl);
+        if (!response.ok) throw new Error(response.statusText || 'Error al cargar');
+        const data = await response.json();
+        status.textContent = 'Catálogo cargado correctamente';
+        list.innerHTML = data.map(item => `
+          <div class='item'>
+            <p class='item-name'>${item.name}</p>
+            <p class='item-price'>Precio: $${item.price.toFixed(2)}</p>
+          </div>
+        `).join('');
+      } catch (error) {
+        status.textContent = 'No se pudo cargar el catálogo. Asegúrate de que la API está ejecutándose en http://localhost:3000';
+        list.innerHTML = `<div class='item'><p>${error.message}</p></div>`;
+      }
+    }
+
+    loadCatalog();
+  </script>
+</body>
+</html>
